@@ -1,0 +1,21 @@
+TrojanScope 1.0.0 - hardware-trojan trigger analysis
+
+Circuit     samples/c17.bench
+            5 inputs, 2 outputs, 6 gates, logic depth 3
+Simulation  1,000,000 random vectors (seed 1) in 938 us = 1.07 G vectors/s
+            nets never 0: 0, never 1: 0, unobservable: 0
+            analytical vs simulated P(1): max gap 0.0468 at G23gat (reconvergent fanout)
+Detection   rarity threshold 0.01 -> 0 flagged nets, 0 trigger groups
+
+Top 6 suspicious nets (score = rarity bits x SCOAP multiplier)
+  #  net     gate  lvl      P(1)    rarity  rare  CC0  CC1  CO  score  flag
+  1  G11gat  NAND    1  0.750441  0.249559     0    3    2   5   1.89
+  2  G10gat  NAND    1  0.750183  0.249817     0    3    2   3   1.78
+  3  G19gat  NAND    2  0.624814  0.375186     0    4    2   3   0.76
+  4  G16gat  NAND    2  0.624477  0.375523     0    4    2   3   0.76
+  5  G22gat  NAND    3  0.562772  0.437228     0    5    4   0   0.29
+  6  G23gat  NAND    3  0.562547  0.437453     0    5    5   0   0.29
+
+No net is rarer than the threshold: no trigger candidates found.
+(Evidence, not proof - see the limitations section of the README.)
+Wrote HTML report: examples/c17.html

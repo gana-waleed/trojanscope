@@ -1,0 +1,9 @@
+# Build outputs (Makefile, ASan build and CMake builds)
+build/
+build-*/
+cmake-build-*/
+# Editor / OS files
+.vscode/
+.idea/
+*.swp
+.DS_Store

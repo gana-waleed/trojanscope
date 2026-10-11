@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>TrojanScope report - adder4_trojan</title>
+<style>
+:root {
+  --bg: #f5f6f8; --surface: #ffffff; --text: #1a1f26; --muted: #5d6775; --border: #e2e5ea;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --flag-fill: #fde3e3; --flag-stroke: #c0262d; --flag-text: #9f1d22;
+  --watch-fill: #fdf1d6; --watch-stroke: #b26a00;
+  --normal-fill: #f0f2f5; --normal-stroke: #8b95a3;
+  --input-fill: #e2effa; --input-stroke: #2b6cb0;
+  --payload-fill: #ece6fb; --payload-stroke: #6a3fcf;
+  --edge: #b3bac4; --ok-fill: #e2f3e9; --ok-stroke: #1f7a4d;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f1217; --surface: #171b22; --text: #e6e9ed; --muted: #9aa3af; --border: #2a313b;
+    --flag-fill: #4a1c20; --flag-stroke: #f0626a; --flag-text: #ff9aa0;
+    --watch-fill: #45330f; --watch-stroke: #e0a23a;
+    --normal-fill: #232933; --normal-stroke: #6c7686;
+    --input-fill: #16314c; --input-stroke: #63a4e6;
+    --payload-fill: #2f2350; --payload-stroke: #a689f0;
+    --edge: #4c5563; --ok-fill: #15382a; --ok-stroke: #4cc38a;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.55 var(--sans); }
+.page { max-width: 1120px; margin: 0 auto; padding: 28px 16px 48px; }
+header.top { margin-bottom: 20px; }
+.brand { font: 600 12px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--flag-stroke); }
+h1 { font-size: 26px; line-height: 1.2; margin: 6px 0 4px; }
+h2 { font-size: 18px; margin: 0 0 12px; }
+.sub { color: var(--muted); margin: 0; overflow-wrap: anywhere; }
+code, .mono { font-family: var(--mono); font-size: .92em; overflow-wrap: anywhere; }
+section { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin: 16px 0; }
+.verdict { border-left: 5px solid var(--flag-stroke); background: var(--flag-fill); }
+.verdict.clean { border-left-color: var(--ok-stroke); background: var(--ok-fill); }
+.verdict p { margin: 0; }
+.cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; background: none; border: 0; padding: 0; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+.card .label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .05em; }
+.card .value { font-size: 22px; font-weight: 650; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.card .value.alert { color: var(--flag-text); }
+.group { border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-top: 12px; }
+.group h3 { margin: 0 0 10px; font-size: 16px; }
+dl { display: grid; grid-template-columns: minmax(110px, max-content) 1fr; gap: 6px 16px; margin: 0; }
+dt { color: var(--muted); }
+dd { margin: 0; min-width: 0; }
+.chip { display: inline-block; font: 12.5px var(--mono); padding: 1px 7px; margin: 2px 4px 2px 0; border-radius: 6px; background: var(--normal-fill); border: 1px solid var(--border); }
+.chip.one { background: var(--flag-fill); border-color: var(--flag-stroke); }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 0 0 12px; padding: 0; list-style: none; color: var(--muted); font-size: 13px; }
+.legend li { display: flex; align-items: center; gap: 6px; }
+.swatch { width: 18px; height: 12px; border-radius: 3px; border: 2px solid; display: inline-block; }
+.sw-input { background: var(--input-fill); border-color: var(--input-stroke); }
+.sw-normal { background: var(--normal-fill); border-color: var(--normal-stroke); }
+.sw-watch { background: var(--watch-fill); border-color: var(--watch-stroke); }
+.sw-flagged { background: var(--flag-fill); border-color: var(--flag-stroke); }
+.sw-payload { background: var(--payload-fill); border-color: var(--payload-stroke); }
+.sw-edge { height: 0; border-width: 2px 0 0; border-color: var(--flag-stroke); border-radius: 0; }
+.scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.figure { border: 1px solid var(--border); border-radius: 10px; background: var(--bg); }
+.figure svg { display: block; width: 100%; height: auto; margin: 0 auto; }
+.note { color: var(--muted); font-size: 14px; margin: 8px 0 0; }
+table { border-collapse: collapse; width: 100%; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+th, td { padding: 7px 9px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
+th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+th.l, td.l { text-align: left; }
+tr.flagged td { background: var(--flag-fill); }
+tr.watch td { background: var(--watch-fill); }
+.status { font: 600 11px var(--sans); letter-spacing: .05em; text-transform: uppercase; }
+.status.flagged { color: var(--flag-text); }
+.method p, .method li { color: var(--muted); }
+.method ul { padding-left: 20px; margin: 6px 0 0; }
+footer { color: var(--muted); font-size: 13px; text-align: center; margin-top: 24px; }
+svg text { fill: var(--text); }
+svg .name { font: 600 11.5px var(--mono); }
+svg .meta { font: 10px var(--sans); fill: var(--muted); }
+svg .colhead { font: 600 10px var(--sans); fill: var(--muted); letter-spacing: .06em; text-transform: uppercase; }
+svg .edge { fill: none; stroke: var(--edge); stroke-width: 1.2; }
+svg .edge.hot { stroke: var(--flag-stroke); stroke-width: 2.4; }
+svg .node rect { stroke-width: 1.4; }
+svg .n-input rect { fill: var(--input-fill); stroke: var(--input-stroke); }
+svg .n-normal rect { fill: var(--normal-fill); stroke: var(--normal-stroke); }
+svg .n-watch rect { fill: var(--watch-fill); stroke: var(--watch-stroke); stroke-width: 1.8; }
+svg .n-flagged rect { fill: var(--flag-fill); stroke: var(--flag-stroke); stroke-width: 2.6; }
+svg .n-payload rect { fill: var(--payload-fill); stroke: var(--payload-stroke); stroke-width: 2.6; }
+svg .pin rect { fill: var(--surface); stroke: var(--normal-stroke); stroke-dasharray: 3 2; }
+svg .badge text { font: 700 9px var(--sans); fill: #ffffff; letter-spacing: .08em; }
+svg .badge.trigger rect { fill: var(--flag-stroke); }
+svg .badge.payload rect { fill: var(--payload-stroke); }
+@media (max-width: 560px) {
+  h1 { font-size: 22px; }
+  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .card .value { font-size: 19px; }
+  section { padding: 14px; }
+  dl { grid-template-columns: 1fr; gap: 2px; }
+  dd { margin-bottom: 8px; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+<header class="top">
+<div class="brand">TrojanScope 1.0.0</div>
+<h1>Hardware-trojan trigger analysis</h1>
+<p class="sub">Netlist <code>samples/adder4_trojan.bench</code> &middot; rare-net simulation + SCOAP testability</p>
+</header>
+<section class="verdict"><p><strong>1 candidate trigger group found.</strong> The top suspect, <code>n27</code>, takes its rare value 1 in only 0.39% of random vectors and feeds <code>s2 = XOR(n28, n27)</code>, which reaches 1 output.</p></section>
+<section class="cards" aria-label="Summary">
+<div class="card"><div class="label">Inputs</div><div class="value">9</div></div>
+<div class="card"><div class="label">Outputs</div><div class="value">5</div></div>
+<div class="card"><div class="label">Gates</div><div class="value">28</div></div>
+<div class="card"><div class="label">Logic depth</div><div class="value">9</div></div>
+<div class="card"><div class="label">Random vectors</div><div class="value">1,000,000</div></div>
+<div class="card"><div class="label">Simulation time</div><div class="value">3.0 ms</div></div>
+<div class="card"><div class="label">Throughput</div><div class="value">333.4 M vec/s</div></div>
+<div class="card"><div class="label">Flagged nets</div><div class="value alert">1</div></div>
+</section>
+<section>
+<h2>Candidate trigger groups</h2>
+<p class="note">Flagged nets that are wired to each other form one group. The trigger net is the group's downstream end; the payload is where the group merges into normal (non-rare) logic.</p>
+<div class="group">
+<h3>Group 1 &middot; trigger <code>n27</code></h3>
+<dl>
+<dt>Trigger gate</dt><dd><code>n27 = AND(n25, n26)</code></dd>
+<dt>Rare value</dt><dd>1, seen in 0.39% of vectors (P(1) = 0.003864)</dd>
+<dt>Members</dt><dd><span class="chip">n27</span></dd>
+<dt>Driven by</dt><dd>8 inputs</dd>
+<dt>Activating vector</dt><dd><span class="chip one">a0=1</span><span class="chip">a1=0</span><span class="chip one">a2=1</span><span class="chip">a3=0</span><span class="chip">b0=0</span><span class="chip one">b1=1</span><span class="chip">b2=0</span><span class="chip one">b3=1</span><div class="note">First random vector in which the trigger fired; inputs not listed are don't-care.</div></dd>
+<dt>Likely payload</dt><dd><code>s2 = XOR(n28, n27)</code></dd>
+<dt>Reaches outputs</dt><dd><span class="chip">s2</span></dd>
+</dl>
+</div>
+</section>
+<section>
+<h2>Circuit view</h2>
+<ul class="legend"><li><span class="swatch sw-input"></span>input</li><li><span class="swatch sw-normal"></span>normal</li><li><span class="swatch sw-watch"></span>rarity &lt; 0.100 (watch)</li><li><span class="swatch sw-flagged"></span>rarity &lt; 0.010 (flagged)</li><li><span class="swatch sw-payload"></span>likely payload</li><li><span class="swatch sw-edge"></span>signal from a flagged net</li></ul>
+<div class="scroll figure">
+<svg xmlns="http://www.w3.org/2000/svg" width="1318.0" height="658.0" viewBox="0 0 1318.0 658.0" style="max-width: 1318.0px; min-width: 988.5px" role="img" aria-label="Gate-level circuit, inputs on the left and outputs on the right">
+<text class="colhead" x="66.0" y="34" text-anchor="middle">inputs</text>
+<text class="colhead" x="186.0" y="34" text-anchor="middle">level 1</text>
+<text class="colhead" x="306.0" y="34" text-anchor="middle">level 2</text>
+<text class="colhead" x="426.0" y="34" text-anchor="middle">level 3</text>
+<text class="colhead" x="546.0" y="34" text-anchor="middle">level 4</text>
+<text class="colhead" x="666.0" y="34" text-anchor="middle">level 5</text>
+<text class="colhead" x="786.0" y="34" text-anchor="middle">level 6</text>
+<text class="colhead" x="906.0" y="34" text-anchor="middle">level 7</text>
+<text class="colhead" x="1026.0" y="34" text-anchor="middle">level 8</text>
+<text class="colhead" x="1146.0" y="34" text-anchor="middle">level 9</text>
+<text class="colhead" x="1259.0" y="34" text-anchor="middle">outputs</text>
+<path class="edge" d="M108.0 435.0 C126.0 435.0 126.0 501.3 144.0 501.3"/>
+<path class="edge" d="M108.0 483.0 C126.0 483.0 126.0 512.7 144.0 512.7"/>
+<path class="edge" d="M228.0 507.0 C246.0 507.0 246.0 357.3 264.0 357.3"/>
+<path class="edge" d="M108.0 531.0 C186.0 531.0 186.0 368.7 264.0 368.7"/>
+<path class="edge" d="M108.0 435.0 C126.0 435.0 126.0 549.3 144.0 549.3"/>
+<path class="edge" d="M108.0 483.0 C126.0 483.0 126.0 560.7 144.0 560.7"/>
+<path class="edge" d="M228.0 507.0 C246.0 507.0 246.0 405.3 264.0 405.3"/>
+<path class="edge" d="M108.0 531.0 C186.0 531.0 186.0 416.7 264.0 416.7"/>
+<path class="edge" d="M228.0 555.0 C306.0 555.0 306.0 357.3 384.0 357.3"/>
+<path class="edge" d="M348.0 411.0 C366.0 411.0 366.0 368.7 384.0 368.7"/>
+<path class="edge" d="M108.0 147.0 C126.0 147.0 126.0 117.3 144.0 117.3"/>
+<path class="edge" d="M108.0 195.0 C126.0 195.0 126.0 128.7 144.0 128.7"/>
+<path class="edge" d="M228.0 123.0 C366.0 123.0 366.0 309.3 504.0 309.3"/>
+<path class="edge" d="M468.0 363.0 C486.0 363.0 486.0 320.7 504.0 320.7"/>
+<path class="edge" d="M108.0 147.0 C126.0 147.0 126.0 165.3 144.0 165.3"/>
+<path class="edge" d="M108.0 195.0 C126.0 195.0 126.0 176.7 144.0 176.7"/>
+<path class="edge" d="M228.0 123.0 C366.0 123.0 366.0 357.3 504.0 357.3"/>
+<path class="edge" d="M468.0 363.0 C486.0 363.0 486.0 368.7 504.0 368.7"/>
+<path class="edge" d="M228.0 171.0 C426.0 171.0 426.0 333.3 624.0 333.3"/>
+<path class="edge" d="M588.0 363.0 C606.0 363.0 606.0 344.7 624.0 344.7"/>
+<path class="edge" d="M108.0 339.0 C126.0 339.0 126.0 357.3 144.0 357.3"/>
+<path class="edge" d="M108.0 387.0 C126.0 387.0 126.0 368.7 144.0 368.7"/>
+<path class="edge" d="M228.0 363.0 C486.0 363.0 486.0 309.3 744.0 309.3"/>
+<path class="edge" d="M708.0 339.0 C726.0 339.0 726.0 320.7 744.0 320.7"/>
+<path class="edge" d="M108.0 339.0 C126.0 339.0 126.0 405.3 144.0 405.3"/>
+<path class="edge" d="M108.0 387.0 C126.0 387.0 126.0 416.7 144.0 416.7"/>
+<path class="edge" d="M228.0 363.0 C486.0 363.0 486.0 357.3 744.0 357.3"/>
+<path class="edge" d="M708.0 339.0 C726.0 339.0 726.0 368.7 744.0 368.7"/>
+<path class="edge" d="M228.0 411.0 C546.0 411.0 546.0 357.3 864.0 357.3"/>
+<path class="edge" d="M828.0 363.0 C846.0 363.0 846.0 368.7 864.0 368.7"/>
+<path class="edge" d="M108.0 243.0 C126.0 243.0 126.0 261.3 144.0 261.3"/>
+<path class="edge" d="M108.0 291.0 C126.0 291.0 126.0 272.7 144.0 272.7"/>
+<path class="edge" d="M228.0 267.0 C606.0 267.0 606.0 309.3 984.0 309.3"/>
+<path class="edge" d="M948.0 363.0 C966.0 363.0 966.0 320.7 984.0 320.7"/>
+<path class="edge" d="M108.0 243.0 C126.0 243.0 126.0 309.3 144.0 309.3"/>
+<path class="edge" d="M108.0 291.0 C126.0 291.0 126.0 320.7 144.0 320.7"/>
+<path class="edge" d="M228.0 267.0 C606.0 267.0 606.0 357.3 984.0 357.3"/>
+<path class="edge" d="M948.0 363.0 C966.0 363.0 966.0 368.7 984.0 368.7"/>
+<path class="edge" d="M228.0 315.0 C666.0 315.0 666.0 333.3 1104.0 333.3"/>
+<path class="edge" d="M1068.0 363.0 C1086.0 363.0 1086.0 344.7 1104.0 344.7"/>
+<path class="edge" d="M108.0 147.0 C126.0 147.0 126.0 75.0 144.0 75.0"/>
+<path class="edge" d="M108.0 243.0 C126.0 243.0 126.0 219.0 144.0 219.0"/>
+<path class="edge" d="M108.0 483.0 C126.0 483.0 126.0 603.0 144.0 603.0"/>
+<path class="edge" d="M108.0 387.0 C126.0 387.0 126.0 459.0 144.0 459.0"/>
+<path class="edge" d="M108.0 435.0 C186.0 435.0 186.0 256.8 264.0 256.8"/>
+<path class="edge" d="M228.0 75.0 C246.0 75.0 246.0 263.6 264.0 263.6"/>
+<path class="edge" d="M108.0 339.0 C186.0 339.0 186.0 270.4 264.0 270.4"/>
+<path class="edge" d="M228.0 219.0 C246.0 219.0 246.0 277.2 264.0 277.2"/>
+<path class="edge" d="M228.0 603.0 C246.0 603.0 246.0 304.8 264.0 304.8"/>
+<path class="edge" d="M108.0 195.0 C186.0 195.0 186.0 311.6 264.0 311.6"/>
+<path class="edge" d="M228.0 459.0 C246.0 459.0 246.0 318.4 264.0 318.4"/>
+<path class="edge" d="M108.0 291.0 C186.0 291.0 186.0 325.2 264.0 325.2"/>
+<path class="edge" d="M348.0 267.0 C366.0 267.0 366.0 309.3 384.0 309.3"/>
+<path class="edge" d="M348.0 315.0 C366.0 315.0 366.0 320.7 384.0 320.7"/>
+<path class="edge" d="M828.0 315.0 C846.0 315.0 846.0 309.3 864.0 309.3"/>
+<path class="edge hot" d="M468.0 315.0 C666.0 315.0 666.0 320.7 864.0 320.7"/>
+<path class="edge" d="M348.0 363.0 C786.0 363.0 786.0 411.0 1224.0 411.0"/>
+<path class="edge" d="M588.0 315.0 C906.0 315.0 906.0 267.0 1224.0 267.0"/>
+<path class="edge" d="M948.0 315.0 C1086.0 315.0 1086.0 303.0 1224.0 303.0"/>
+<path class="edge" d="M1068.0 315.0 C1146.0 315.0 1146.0 339.0 1224.0 339.0"/>
+<path class="edge" d="M1188.0 339.0 C1206.0 339.0 1206.0 375.0 1224.0 375.0"/>
+<g class="node n-input"><title>a0 (input)&#10;P(1) = 0.498922, rarity = 0.498922&#10;CC0 = 1, CC1 = 1, CO = 4</title><rect x="24.0" y="418.0" width="84.0" height="34.0" rx="17"/><text class="name" x="66.0" y="433.0" text-anchor="middle">a0</text><text class="meta" x="66.0" y="446.0" text-anchor="middle">INPUT</text></g>
+<g class="node n-input"><title>a1 (input)&#10;P(1) = 0.500772, rarity = 0.499228&#10;CC0 = 1, CC1 = 1, CO = 7</title><rect x="24.0" y="130.0" width="84.0" height="34.0" rx="17"/><text class="name" x="66.0" y="145.0" text-anchor="middle">a1</text><text class="meta" x="66.0" y="158.0" text-anchor="middle">INPUT</text></g>
+<g class="node n-input"><title>a2 (input)&#10;P(1) = 0.499804, rarity = 0.499804&#10;CC0 = 1, CC1 = 1, CO = 11</title><rect x="24.0" y="322.0" width="84.0" height="34.0" rx="17"/><text class="name" x="66.0" y="337.0" text-anchor="middle">a2</text><text class="meta" x="66.0" y="350.0" text-anchor="middle">INPUT</text></g>
+<g class="node n-input"><title>a3 (input)&#10;P(1) = 0.500270, rarity = 0.499730&#10;CC0 = 1, CC1 = 1, CO = 7</title><rect x="24.0" y="226.0" width="84.0" height="34.0" rx="17"/><text class="name" x="66.0" y="241.0" text-anchor="middle">a3</text><text class="meta" x="66.0" y="254.0" text-anchor="middle">INPUT</text></g>
+<g class="node n-input"><title>b0 (input)&#10;P(1) = 0.499663, rarity = 0.499663&#10;CC0 = 1, CC1 = 1, CO = 4</title><rect x="24.0" y="466.0" width="84.0" height="34.0" rx="17"/><text class="name" x="66.0" y="481.0" text-anchor="middle">b0</text><text class="meta" x="66.0" y="494.0" text-anchor="middle">INPUT</text></g>
+<g class="node n-input"><title>b1 (input)&#10;P(1) = 0.500390, rarity = 0.499610&#10;CC0 = 1, CC1 = 1, CO = 7</title><rect x="24.0" y="178.0" width="84.0" height="34.0" rx="17"/><text class="name" x="66.0" y="193.0" text-anchor="middle">b1</text><text class="meta" x="66.0" y="206.0" text-anchor="middle">INPUT</text></g>
+<g class="node n-input"><title>b2 (input)&#10;P(1) = 0.499734, rarity = 0.499734&#10;CC0 = 1, CC1 = 1, CO = 11</title><rect x="24.0" y="370.0" width="84.0" height="34.0" rx="17"/><text class="name" x="66.0" y="385.0" text-anchor="middle">b2</text><text class="meta" x="66.0" y="398.0" text-anchor="middle">INPUT</text></g>
+<g class="node n-input"><title>b3 (input)&#10;P(1) = 0.499731, rarity = 0.499731&#10;CC0 = 1, CC1 = 1, CO = 7</title><rect x="24.0" y="274.0" width="84.0" height="34.0" rx="17"/><text class="name" x="66.0" y="289.0" text-anchor="middle">b3</text><text class="meta" x="66.0" y="302.0" text-anchor="middle">INPUT</text></g>
+<g class="node n-input"><title>cin (input)&#10;P(1) = 0.500462, rarity = 0.499538&#10;CC0 = 1, CC1 = 1, CO = 4</title><rect x="24.0" y="514.0" width="84.0" height="34.0" rx="17"/><text class="name" x="66.0" y="529.0" text-anchor="middle">cin</text><text class="meta" x="66.0" y="542.0" text-anchor="middle">INPUT</text></g>
+<g class="node n-normal"><title>p0 = XOR(a0, b0)&#10;P(1) = 0.499185, rarity = 0.499185&#10;CC0 = 3, CC1 = 3, CO = 2&#10;score = 0.00 (rank 14)</title><rect x="144.0" y="490.0" width="84.0" height="34.0" rx="6"/><text class="name" x="186.0" y="505.0" text-anchor="middle">p0</text><text class="meta" x="186.0" y="518.0" text-anchor="middle">XOR &#183; 0.50</text></g>
+<g class="node n-normal"><title>s0 = XOR(p0, cin)&#10;P(1) = 0.500225, rarity = 0.499775&#10;CC0 = 5, CC1 = 5, CO = 0&#10;score = 0.00 (rank 25)</title><rect x="264.0" y="346.0" width="84.0" height="34.0" rx="6"/><text class="name" x="306.0" y="361.0" text-anchor="middle">s0</text><text class="meta" x="306.0" y="374.0" text-anchor="middle">XOR &#183; 0.50</text></g>
+<g class="node n-normal"><title>g0 = AND(a0, b0)&#10;P(1) = 0.249700, rarity = 0.249700&#10;CC0 = 2, CC1 = 3, CO = 7&#10;score = 1.58 (rank 10)</title><rect x="144.0" y="538.0" width="84.0" height="34.0" rx="6"/><text class="name" x="186.0" y="553.0" text-anchor="middle">g0</text><text class="meta" x="186.0" y="566.0" text-anchor="middle">AND &#183; 0.25</text></g>
+<g class="node n-normal"><title>t0 = AND(p0, cin)&#10;P(1) = 0.249711, rarity = 0.249711&#10;CC0 = 2, CC1 = 5, CO = 7&#10;score = 1.66 (rank 7)</title><rect x="264.0" y="394.0" width="84.0" height="34.0" rx="6"/><text class="name" x="306.0" y="409.0" text-anchor="middle">t0</text><text class="meta" x="306.0" y="422.0" text-anchor="middle">AND &#183; 0.25</text></g>
+<g class="node n-normal"><title>c1 = OR(g0, t0)&#10;P(1) = 0.499411, rarity = 0.499411&#10;CC0 = 5, CC1 = 4, CO = 4&#10;score = 0.00 (rank 16)</title><rect x="384.0" y="346.0" width="84.0" height="34.0" rx="6"/><text class="name" x="426.0" y="361.0" text-anchor="middle">c1</text><text class="meta" x="426.0" y="374.0" text-anchor="middle">OR &#183; 0.50</text></g>
+<g class="node n-normal"><title>p1 = XOR(a1, b1)&#10;P(1) = 0.499790, rarity = 0.499790&#10;CC0 = 3, CC1 = 3, CO = 5&#10;score = 0.00 (rank 24)</title><rect x="144.0" y="106.0" width="84.0" height="34.0" rx="6"/><text class="name" x="186.0" y="121.0" text-anchor="middle">p1</text><text class="meta" x="186.0" y="134.0" text-anchor="middle">XOR &#183; 0.50</text></g>
+<g class="node n-normal"><title>s1 = XOR(p1, c1)&#10;P(1) = 0.500543, rarity = 0.499457&#10;CC0 = 8, CC1 = 8, CO = 0&#10;score = 0.00 (rank 17)</title><rect x="504.0" y="298.0" width="84.0" height="34.0" rx="6"/><text class="name" x="546.0" y="313.0" text-anchor="middle">s1</text><text class="meta" x="546.0" y="326.0" text-anchor="middle">XOR &#183; 0.50</text></g>
+<g class="node n-normal"><title>g1 = AND(a1, b1)&#10;P(1) = 0.250686, rarity = 0.250686&#10;CC0 = 2, CC1 = 3, CO = 13&#10;score = 1.66 (rank 6)</title><rect x="144.0" y="154.0" width="84.0" height="34.0" rx="6"/><text class="name" x="186.0" y="169.0" text-anchor="middle">g1</text><text class="meta" x="186.0" y="182.0" text-anchor="middle">AND &#183; 0.25</text></g>
+<g class="node n-normal"><title>t1 = AND(p1, c1)&#10;P(1) = 0.249329, rarity = 0.249329&#10;CC0 = 4, CC1 = 8, CO = 11&#10;score = 1.80 (rank 4)</title><rect x="504.0" y="346.0" width="84.0" height="34.0" rx="6"/><text class="name" x="546.0" y="361.0" text-anchor="middle">t1</text><text class="meta" x="546.0" y="374.0" text-anchor="middle">AND &#183; 0.25</text></g>
+<g class="node n-normal"><title>c2 = OR(g1, t1)&#10;P(1) = 0.500015, rarity = 0.499985&#10;CC0 = 7, CC1 = 4, CO = 8&#10;score = 0.00 (rank 28)</title><rect x="624.0" y="322.0" width="84.0" height="34.0" rx="6"/><text class="name" x="666.0" y="337.0" text-anchor="middle">c2</text><text class="meta" x="666.0" y="350.0" text-anchor="middle">OR &#183; 0.50</text></g>
+<g class="node n-normal"><title>p2 = XOR(a2, b2)&#10;P(1) = 0.500726, rarity = 0.499274&#10;CC0 = 3, CC1 = 3, CO = 9&#10;score = 0.00 (rank 13)</title><rect x="144.0" y="346.0" width="84.0" height="34.0" rx="6"/><text class="name" x="186.0" y="361.0" text-anchor="middle">p2</text><text class="meta" x="186.0" y="374.0" text-anchor="middle">XOR &#183; 0.50</text></g>
+<g class="node n-normal"><title>n28 = XOR(p2, c2)&#10;P(1) = 0.500059, rarity = 0.499941&#10;CC0 = 8, CC1 = 8, CO = 4&#10;score = 0.00 (rank 26)</title><rect x="744.0" y="298.0" width="84.0" height="34.0" rx="6"/><text class="name" x="786.0" y="313.0" text-anchor="middle">n28</text><text class="meta" x="786.0" y="326.0" text-anchor="middle">XOR &#183; 0.50</text></g>
+<g class="node n-normal"><title>g2 = AND(a2, b2)&#10;P(1) = 0.249406, rarity = 0.249406&#10;CC0 = 2, CC1 = 3, CO = 9&#10;score = 1.62 (rank 8)</title><rect x="144.0" y="394.0" width="84.0" height="34.0" rx="6"/><text class="name" x="186.0" y="409.0" text-anchor="middle">g2</text><text class="meta" x="186.0" y="422.0" text-anchor="middle">AND &#183; 0.25</text></g>
+<g class="node n-normal"><title>t2 = AND(p2, c2)&#10;P(1) = 0.250341, rarity = 0.250341&#10;CC0 = 4, CC1 = 8, CO = 7&#10;score = 1.72 (rank 5)</title><rect x="744.0" y="346.0" width="84.0" height="34.0" rx="6"/><text class="name" x="786.0" y="361.0" text-anchor="middle">t2</text><text class="meta" x="786.0" y="374.0" text-anchor="middle">AND &#183; 0.25</text></g>
+<g class="node n-normal"><title>c3 = OR(g2, t2)&#10;P(1) = 0.499747, rarity = 0.499747&#10;CC0 = 7, CC1 = 4, CO = 4&#10;score = 0.00 (rank 23)</title><rect x="864.0" y="346.0" width="84.0" height="34.0" rx="6"/><text class="name" x="906.0" y="361.0" text-anchor="middle">c3</text><text class="meta" x="906.0" y="374.0" text-anchor="middle">OR &#183; 0.50</text></g>
+<g class="node n-normal"><title>p3 = XOR(a3, b3)&#10;P(1) = 0.500467, rarity = 0.499533&#10;CC0 = 3, CC1 = 3, CO = 5&#10;score = 0.00 (rank 18)</title><rect x="144.0" y="250.0" width="84.0" height="34.0" rx="6"/><text class="name" x="186.0" y="265.0" text-anchor="middle">p3</text><text class="meta" x="186.0" y="278.0" text-anchor="middle">XOR &#183; 0.50</text></g>
+<g class="node n-normal"><title>s3 = XOR(p3, c3)&#10;P(1) = 0.500774, rarity = 0.499226&#10;CC0 = 8, CC1 = 8, CO = 0&#10;score = 0.00 (rank 15)</title><rect x="984.0" y="298.0" width="84.0" height="34.0" rx="6"/><text class="name" x="1026.0" y="313.0" text-anchor="middle">s3</text><text class="meta" x="1026.0" y="326.0" text-anchor="middle">XOR &#183; 0.50</text></g>
+<g class="node n-normal"><title>g3 = AND(a3, b3)&#10;P(1) = 0.249767, rarity = 0.249767&#10;CC0 = 2, CC1 = 3, CO = 5&#10;score = 1.54 (rank 11)</title><rect x="144.0" y="298.0" width="84.0" height="34.0" rx="6"/><text class="name" x="186.0" y="313.0" text-anchor="middle">g3</text><text class="meta" x="186.0" y="326.0" text-anchor="middle">AND &#183; 0.25</text></g>
+<g class="node n-normal"><title>t3 = AND(p3, c3)&#10;P(1) = 0.249720, rarity = 0.249720&#10;CC0 = 4, CC1 = 8, CO = 3&#10;score = 1.62 (rank 9)</title><rect x="984.0" y="346.0" width="84.0" height="34.0" rx="6"/><text class="name" x="1026.0" y="361.0" text-anchor="middle">t3</text><text class="meta" x="1026.0" y="374.0" text-anchor="middle">AND &#183; 0.25</text></g>
+<g class="node n-normal"><title>cout = OR(g3, t3)&#10;P(1) = 0.499487, rarity = 0.499487&#10;CC0 = 7, CC1 = 4, CO = 0&#10;score = 0.00 (rank 19)</title><rect x="1104.0" y="322.0" width="84.0" height="34.0" rx="6"/><text class="name" x="1146.0" y="337.0" text-anchor="middle">cout</text><text class="meta" x="1146.0" y="350.0" text-anchor="middle">OR &#183; 0.50</text></g>
+<g class="node n-normal"><title>n21 = NOT(a1)&#10;P(1) = 0.499228, rarity = 0.499228&#10;CC0 = 2, CC1 = 2, CO = 22&#10;score = 0.00 (rank 12)</title><rect x="144.0" y="58.0" width="84.0" height="34.0" rx="6"/><text class="name" x="186.0" y="73.0" text-anchor="middle">n21</text><text class="meta" x="186.0" y="86.0" text-anchor="middle">NOT &#183; 0.50</text></g>
+<g class="node n-normal"><title>n22 = NOT(a3)&#10;P(1) = 0.499730, rarity = 0.499730&#10;CC0 = 2, CC1 = 2, CO = 22&#10;score = 0.00 (rank 21)</title><rect x="144.0" y="202.0" width="84.0" height="34.0" rx="6"/><text class="name" x="186.0" y="217.0" text-anchor="middle">n22</text><text class="meta" x="186.0" y="230.0" text-anchor="middle">NOT &#183; 0.50</text></g>
+<g class="node n-normal"><title>n23 = NOT(b0)&#10;P(1) = 0.500337, rarity = 0.499663&#10;CC0 = 2, CC1 = 2, CO = 22&#10;score = 0.00 (rank 20)</title><rect x="144.0" y="586.0" width="84.0" height="34.0" rx="6"/><text class="name" x="186.0" y="601.0" text-anchor="middle">n23</text><text class="meta" x="186.0" y="614.0" text-anchor="middle">NOT &#183; 0.50</text></g>
+<g class="node n-normal"><title>n24 = NOT(b2)&#10;P(1) = 0.500266, rarity = 0.499734&#10;CC0 = 2, CC1 = 2, CO = 22&#10;score = 0.00 (rank 22)</title><rect x="144.0" y="442.0" width="84.0" height="34.0" rx="6"/><text class="name" x="186.0" y="457.0" text-anchor="middle">n24</text><text class="meta" x="186.0" y="470.0" text-anchor="middle">NOT &#183; 0.50</text></g>
+<g class="node n-watch"><title>n25 = AND(a0, n21, a2, n22)&#10;P(1) = 0.061962, rarity = 0.061962&#10;CC0 = 2, CC1 = 7, CO = 17&#10;score = 5.53 (rank 2)</title><rect x="264.0" y="250.0" width="84.0" height="34.0" rx="6"/><text class="name" x="306.0" y="265.0" text-anchor="middle">n25</text><text class="meta" x="306.0" y="278.0" text-anchor="middle">AND &#183; 0.06</text></g>
+<g class="node n-watch"><title>n26 = AND(n23, b1, n24, b3)&#10;P(1) = 0.062744, rarity = 0.062744&#10;CC0 = 2, CC1 = 7, CO = 17&#10;score = 5.50 (rank 3)</title><rect x="264.0" y="298.0" width="84.0" height="34.0" rx="6"/><text class="name" x="306.0" y="313.0" text-anchor="middle">n26</text><text class="meta" x="306.0" y="326.0" text-anchor="middle">AND &#183; 0.06</text></g>
+<g class="node n-flagged"><title>n27 = AND(n25, n26)&#10;P(1) = 0.003864, rarity = 0.003864&#10;CC0 = 3, CC1 = 15, CO = 9&#10;score = 13.10 (rank 1)</title><rect x="384.0" y="298.0" width="84.0" height="34.0" rx="6"/><text class="name" x="426.0" y="313.0" text-anchor="middle">n27</text><text class="meta" x="426.0" y="326.0" text-anchor="middle">AND &#183; 0.0039</text></g>
+<g class="node n-payload"><title>s2 = XOR(n28, n27)&#10;P(1) = 0.500055, rarity = 0.499945&#10;CC0 = 12, CC1 = 12, CO = 0&#10;score = 0.00 (rank 27)</title><rect x="864.0" y="298.0" width="84.0" height="34.0" rx="6"/><text class="name" x="906.0" y="313.0" text-anchor="middle">s2</text><text class="meta" x="906.0" y="326.0" text-anchor="middle">XOR &#183; 0.50</text></g>
+<g class="pin"><title>output s0</title><rect x="1224.0" y="400.0" width="70.0" height="22.0" rx="11"/><text class="meta" x="1259.0" y="415.0" text-anchor="middle">s0</text></g>
+<g class="pin"><title>output s1</title><rect x="1224.0" y="256.0" width="70.0" height="22.0" rx="11"/><text class="meta" x="1259.0" y="271.0" text-anchor="middle">s1</text></g>
+<g class="pin"><title>output s2</title><rect x="1224.0" y="292.0" width="70.0" height="22.0" rx="11"/><text class="meta" x="1259.0" y="307.0" text-anchor="middle">s2</text></g>
+<g class="pin"><title>output s3</title><rect x="1224.0" y="328.0" width="70.0" height="22.0" rx="11"/><text class="meta" x="1259.0" y="343.0" text-anchor="middle">s3</text></g>
+<g class="pin"><title>output cout</title><rect x="1224.0" y="364.0" width="70.0" height="22.0" rx="11"/><text class="meta" x="1259.0" y="379.0" text-anchor="middle">cout</text></g>
+<g class="badge trigger"><rect x="397.0" y="285.0" width="58.0" height="12" rx="6"/><text x="426.0" y="294.0" text-anchor="middle">TRIGGER</text></g>
+<g class="badge payload"><rect x="877.0" y="285.0" width="58.0" height="12" rx="6"/><text x="906.0" y="294.0" text-anchor="middle">PAYLOAD</text></g>
+</svg>
+</div>
+<p class="note">Columns are logic levels (inputs left, outputs right). Each box shows the net name, its gate type and the simulated P(1). Hover a box for SCOAP values and its score. On small screens, scroll the drawing sideways.</p>
+</section>
+<section>
+<h2>Most suspicious nets</h2>
+<p class="note">Top 12 of 28 gate nets by score. P(1) analytic assumes independent inputs and is shown for comparison only; decisions use the simulated value.</p>
+<div class="scroll"><table>
+<thead><tr><th>#</th><th class="l">Net</th><th class="l">Gate</th><th>Level</th><th>P(1) sim</th><th>P(1) analytic</th><th>Rarity</th><th>Rare</th><th>CC0</th><th>CC1</th><th>CO</th><th>Score</th><th class="l">Status</th></tr></thead>
+<tbody>
+<tr class="flagged"><td>1</td><td class="l mono">n27</td><td class="l">AND</td><td>3</td><td>0.003864</td><td>0.003906</td><td>0.003864</td><td>1</td><td>3</td><td>15</td><td>9</td><td>13.10</td><td class="l"><span class="status flagged">flagged</span></td></tr>
+<tr class="watch"><td>2</td><td class="l mono">n25</td><td class="l">AND</td><td>2</td><td>0.061962</td><td>0.062500</td><td>0.061962</td><td>1</td><td>2</td><td>7</td><td>17</td><td>5.53</td><td class="l"><span class="status">watch</span></td></tr>
+<tr class="watch"><td>3</td><td class="l mono">n26</td><td class="l">AND</td><td>2</td><td>0.062744</td><td>0.062500</td><td>0.062744</td><td>1</td><td>2</td><td>7</td><td>17</td><td>5.50</td><td class="l"><span class="status">watch</span></td></tr>
+<tr><td>4</td><td class="l mono">t1</td><td class="l">AND</td><td>4</td><td>0.249329</td><td>0.218750</td><td>0.249329</td><td>1</td><td>4</td><td>8</td><td>11</td><td>1.80</td><td class="l"></td></tr>
+<tr><td>5</td><td class="l mono">t2</td><td class="l">AND</td><td>6</td><td>0.250341</td><td>0.207031</td><td>0.250341</td><td>1</td><td>4</td><td>8</td><td>7</td><td>1.72</td><td class="l"></td></tr>
+<tr><td>6</td><td class="l mono">g1</td><td class="l">AND</td><td>1</td><td>0.250686</td><td>0.250000</td><td>0.250686</td><td>1</td><td>2</td><td>3</td><td>13</td><td>1.66</td><td class="l"></td></tr>
+<tr><td>7</td><td class="l mono">t0</td><td class="l">AND</td><td>2</td><td>0.249711</td><td>0.250000</td><td>0.249711</td><td>1</td><td>2</td><td>5</td><td>7</td><td>1.66</td><td class="l"></td></tr>
+<tr><td>8</td><td class="l mono">g2</td><td class="l">AND</td><td>1</td><td>0.249406</td><td>0.250000</td><td>0.249406</td><td>1</td><td>2</td><td>3</td><td>9</td><td>1.62</td><td class="l"></td></tr>
+<tr><td>9</td><td class="l mono">t3</td><td class="l">AND</td><td>8</td><td>0.249720</td><td>0.202637</td><td>0.249720</td><td>1</td><td>4</td><td>8</td><td>3</td><td>1.62</td><td class="l"></td></tr>
+<tr><td>10</td><td class="l mono">g0</td><td class="l">AND</td><td>1</td><td>0.249700</td><td>0.250000</td><td>0.249700</td><td>1</td><td>2</td><td>3</td><td>7</td><td>1.58</td><td class="l"></td></tr>
+<tr><td>11</td><td class="l mono">g3</td><td class="l">AND</td><td>1</td><td>0.249767</td><td>0.250000</td><td>0.249767</td><td>1</td><td>2</td><td>3</td><td>5</td><td>1.54</td><td class="l"></td></tr>
+<tr><td>12</td><td class="l mono">n21</td><td class="l">NOT</td><td>1</td><td>0.499228</td><td>0.500000</td><td>0.499228</td><td>1</td><td>2</td><td>2</td><td>22</td><td>0.00</td><td class="l"></td></tr>
+</tbody>
+</table></div>
+</section>
+<section class="method">
+<h2>How to read this report</h2>
+<ul>
+<li><strong>Rarity</strong> = min(P(1), P(0)) measured by bit-parallel logic simulation of 1,000,000 random input vectors (seed 1). A net is <strong>flagged</strong> when rarity &lt; 0.01: hardware-trojan triggers are built to stay inactive in normal operation, so they show up as rare nets.</li>
+<li><strong>Score</strong> = log2(0.5 / rarity) &times; (1 + 0.5 &middot; control + 0.5 &middot; observe), where control and observe are the SCOAP CC of the rare value and CO, log-scaled to [0, 1] within this circuit. Simulation evidence dominates; testability can at most double it.</li>
+<li><strong>SCOAP</strong>: CC0/CC1 = effort to force a net to 0/1 from the inputs, CO = effort to observe it at an output (higher = harder, inf = unobservable).</li>
+<li><strong>Assumptions</strong>: random, independent inputs; DFFs handled with the full-scan model (Q = pseudo-input, D = pseudo-output). This is a screening heuristic: rare logic can be legitimate (false positives), and trojans designed to avoid rare nets or triggered by sequences over time can be missed.</li>
+</ul>
+</section>
+<footer>Generated by TrojanScope 1.0.0 &middot; defensive hardware-security analysis by Gana Waleed &middot; MIT License</footer>
+</div>
+</body>
+</html>
