@@ -1,5 +1,7 @@
 # TrojanScope
 
+[![CI](https://github.com/gana-waleed/trojanscope/actions/workflows/ci.yml/badge.svg)](https://github.com/gana-waleed/trojanscope/actions/workflows/ci.yml) ![License: MIT](https://img.shields.io/badge/license-MIT-063a78) [![Portfolio](https://img.shields.io/badge/portfolio-gana--waleed.vercel.app-0c4486)](https://gana-waleed.vercel.app) [![More projects](https://img.shields.io/badge/more%20projects-%40gana--waleed-04305f)](https://github.com/gana-waleed)
+
 **Finds the nets in a gate-level netlist that almost never switch, the typical signature of a hardware-trojan trigger, and shows where that trigger taps into the real logic.**
 
 TrojanScope is a defensive hardware-security analysis tool written in C++17 with zero dependencies. It reads a combinational netlist in the ISCAS `.bench` format, runs a bit-parallel logic simulation of a million random input vectors, and combines the measured signal rarity with SCOAP testability to rank suspicious nets. It then groups them into candidate trigger regions and identifies the likely payload gate. The output is a console summary, a JSON report, a Graphviz file, and a self-contained HTML report with a circuit diagram that the tool draws itself.
